@@ -103,7 +103,7 @@ formulaire.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     // 1. JavaScript récupère les valeurs du formulaire
-    const carte = { utilisateur_id: 1 };
+     const carte = { utilisateur_id: selectUtilisateur.value };
     CHAMPS.forEach(function (champ) {
         carte[champ] = document.getElementById(champ).value;
     });
