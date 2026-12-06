@@ -10,7 +10,7 @@ SELECT * FROM cartes ORDER BY attaque DESC LIMIT 3;      -- 8. les trois mieux n
 
 -- Exercice 4 (bonus)
 SELECT * FROM cartes WHERE rarete = 'ultra-rare' AND annee > 2015;
-SELECT * FROM cartes WHERE attaque >= 2000 AND statut = 'Terminé';
+SELECT * FROM cartes WHERE attaque >= 2000 AND statut = 'Terminé'; 
 SELECT * FROM cartes WHERE annee BETWEEN 2010 AND 2020;
 SELECT * FROM cartes ORDER BY annee DESC;
 
