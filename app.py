@@ -190,5 +190,54 @@ def add_carte():
 
     db.close()
     return jsonify([dict(carte) for carte in cartes])
+    # Exercice 8 : modifier une carte
+@monSite.route("/api/cartes/<int:carte_id>", methods=["PUT"])
+def update_carte(carte_id):
+    data = request.get_json(silent=True)
+    carte, erreur = valider(data)
+
+    if erreur:
+        return jsonify({"error": erreur}), 400
+
+    db = get_db()
+    curseur = db.cursor()
+
+    curseur.execute("""
+        UPDATE cartes
+        SET nom = ?, annee = ?, rarete = ?, type_carte = ?, niveau = ?,
+            attaque = ?, defense = ?, effet = ?, statut = ?, image = ?
+        WHERE id = ?
+    """, (
+        carte["nom"], carte["annee"], carte["rarete"], carte["type_carte"],
+        carte["niveau"], carte["attaque"], carte["defense"], carte["effet"],
+        carte["statut"], carte["image"], carte_id
+    ))
+
+    db.commit()
+    lignes_modifiees = curseur.rowcount
+    db.close()
+
+    if lignes_modifiees == 0:
+        return jsonify({"error": "Carte introuvable"}), 404
+
+    return jsonify({"message": "Carte modifiée"})
+
+
+# Exercice 8 : supprimer une carte
+@monSite.route("/api/cartes/<int:carte_id>", methods=["DELETE"])
+def delete_carte(carte_id):
+    db = get_db()
+    curseur = db.cursor()
+
+    curseur.execute("DELETE FROM cartes WHERE id = ?", (carte_id,))
+
+    db.commit()
+    lignes_supprimees = curseur.rowcount
+    db.close()
+
+    if lignes_supprimees == 0:
+        return jsonify({"error": "Carte introuvable"}), 404
+
+    return jsonify({"message": "Carte supprimée"})
 if __name__ == "__main__":
     monSite.run(debug=True)
