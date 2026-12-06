@@ -22,15 +22,42 @@ def homePage():
     return render_template("index.html")
 
 
-# Exercice 2 : première route
-@monSite.route("/api/hello")
-def hello():
-    return jsonify({"prenom": "Chef", "carte_preferee": "La super truite de la mort qui tue"})
-
-# Exercice 6 : lire toutes les cartes
+# Exercices 6 et 9 : lire les cartes (avec filtres)
 @monSite.route("/api/cartes")
 def get_cartes():
-    # Vérifie les données reçues (utilisé par POST et PUT)
+    requete = "SELECT * FROM cartes WHERE 1=1"
+    valeurs = []
+
+    # Recherche par titre
+    if request.args.get("q"):
+        requete += " AND nom LIKE ?"
+        valeurs.append("%" + request.args["q"] + "%")
+
+    # Filtre par "genre" (la rareté)
+    if request.args.get("rarete"):
+        requete += " AND rarete = ?"
+        valeurs.append(request.args["rarete"])
+
+    # Filtre par année
+    if request.args.get("annee"):
+        requete += " AND annee = ?"
+        valeurs.append(request.args["annee"])
+
+    # Filtre par note minimale (ici : l'attaque)
+    if request.args.get("note_min"):
+        requete += " AND attaque >= ?"
+        valeurs.append(request.args["note_min"])
+
+    requete += " ORDER BY id"
+
+    db = get_db()
+    curseur = db.cursor()
+
+    curseur.execute(requete, valeurs)
+    cartes = curseur.fetchall()
+
+    db.close()
+    return jsonify([dict(carte) for carte in cartes])
 def valider(data):
     if not data:
         return None, "JSON manquant"
