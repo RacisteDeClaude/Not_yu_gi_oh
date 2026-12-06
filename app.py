@@ -266,5 +266,31 @@ def delete_carte(carte_id):
         return jsonify({"error": "Carte introuvable"}), 404
 
     return jsonify({"message": "Carte supprimée"})
+# Exercice 10 : le Top 5 (les 5 cartes avec la meilleure attaque)
+@monSite.route("/api/top5")
+def get_top5():
+    requete = "SELECT * FROM cartes"
+    valeurs = []
+
+    if request.args.get("utilisateur_id"):
+        requete += " WHERE utilisateur_id = ?"
+        valeurs.append(request.args["utilisateur_id"])
+
+    requete += " ORDER BY attaque DESC LIMIT 5"
+
+    db = get_db()
+    curseur = db.cursor()
+
+    curseur.execute(requete, valeurs)
+    cartes = curseur.fetchall()
+
+    db.close()
+    return jsonify([dict(carte) for carte in cartes])
+
+
+# Exercice 10 : la page "Mon Top 5"
+@monSite.route("/top5")
+def top5Page():
+    return render_template("top5.html")
 if __name__ == "__main__":
     monSite.run(debug=True)
