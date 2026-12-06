@@ -46,6 +46,10 @@ function creerCarte(carte) {
     effet.textContent = "Effet : " + (carte.effet || "");
 
     contenu.append(rarete, nom, image, liste, effet);
+        contenu.append(rarete, nom, image, liste, effet);
+    ajouterBoutons(contenu, carte);
+    externe.append(contenu);
+    return externe;
     externe.append(contenu);
     return externe;
 }
@@ -99,9 +103,30 @@ formulaire.addEventListener("submit", async function (event) {
         message.textContent = data.message || data.error;
         message.style.color = response.ok ? "darkgreen" : "darkred";
 
-        // 6. La bibliothèque est actualisée
+        formulaire.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const id = document.getElementById("carte-id").value;
+
+    const carte = { utilisateur_id: 1 };
+    CHAMPS.forEach(function (champ) {
+        carte[champ] = document.getElementById(champ).value;
+    });
+
+    try {
+        // Avec un id : modification (PUT). Sans id : ajout (POST).
+        const response = await fetch(id ? "/api/cartes/" + id : "/api/cartes", {
+            method: id ? "PUT" : "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(carte)
+        });
+
+        const data = await response.json();
+        message.textContent = data.message || data.error;
+        message.style.color = response.ok ? "darkgreen" : "darkred";
+
         if (response.ok) {
-            formulaire.reset();
+            reinitialiserFormulaire();
             chargerCartes();
         }
     } catch (error) {
@@ -109,3 +134,63 @@ formulaire.addEventListener("submit", async function (event) {
         console.error(error);
     }
 });
+        // ---------- Exercice 8 : modifier et supprimer ----------
+// Remplit le formulaire avec la carte à modifier
+function remplirFormulaire(carte) {
+    document.getElementById("carte-id").value = carte.id;
+
+    CHAMPS.forEach(function (champ) {
+        document.getElementById(champ).value = carte[champ] ?? "";
+    });
+
+    document.getElementById("form-titre").textContent = "Modifier la carte";
+    document.getElementById("btn-submit").textContent = "Enregistrer";
+    document.getElementById("btn-annuler").hidden = false;
+    formulaire.scrollIntoView({ behavior: "smooth" });
+}
+
+function reinitialiserFormulaire() {
+    formulaire.reset();
+    document.getElementById("carte-id").value = "";
+    document.getElementById("form-titre").textContent = "Ajoutez votre carte pour compléter notre collection !";
+    document.getElementById("btn-submit").textContent = "Ajouter à ma bibliothèque";
+    document.getElementById("btn-annuler").hidden = true;
+}
+
+document.getElementById("btn-annuler").addEventListener("click", reinitialiserFormulaire);
+
+// Supprime une carte (requête DELETE)
+async function supprimerCarte(id) {
+    if (!confirm("Supprimer cette carte ?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/cartes/" + id, { method: "DELETE" });
+        const data = await response.json();
+
+        message.textContent = data.message || data.error;
+        message.style.color = response.ok ? "darkgreen" : "darkred";
+        chargerCartes();
+    } catch (error) {
+        message.textContent = "Impossible de contacter le serveur.";
+        console.error(error);
+    }
+}
+
+// Ajoute les boutons Modifier et Supprimer sur une carte
+function ajouterBoutons(contenu, carte) {
+    const boutonModifier = document.createElement("button");
+    boutonModifier.textContent = "Modifier";
+    boutonModifier.addEventListener("click", function () {
+        remplirFormulaire(carte);
+    });
+
+    const boutonSupprimer = document.createElement("button");
+    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.addEventListener("click", function () {
+        supprimerCarte(carte.id);
+    });
+
+    contenu.append(boutonModifier, boutonSupprimer);
+}
