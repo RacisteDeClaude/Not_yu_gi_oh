@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Top 5</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Mon Top 5</h1>
+
+    <nav>
+        <a href="/">Ma bibliothèque</a> |
+        <a href="/top5">Mon Top 5</a>
+    </nav>
+
+    <ol id="top5"></ol>
+
+    <script src="{{ url_for(filename='top5.js') }}"></script>
+</body>
+</html>
