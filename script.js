@@ -62,11 +62,11 @@ function creerCarte(carte) {
     return externe;
 }
 
-// Exercices 6 et 9 : récupère les cartes (avec les filtres) depuis Flask
+// Exercices 6, 9 et 11 : récupère les cartes de l'utilisateur choisi (avec les filtres)
 async function chargerCartes() {
     const parametres = new URLSearchParams();
+    parametres.set("utilisateur_id", selectUtilisateur.value);
 
-    // Les filtres sont envoyés à Flask, qui construit la requête SQL
     const filtres = { q: "f-q", rarete: "f-rarete", annee: "f-annee", note_min: "f-note" };
     Object.keys(filtres).forEach(function (cle) {
         const valeur = document.getElementById(filtres[cle]).value.trim();
