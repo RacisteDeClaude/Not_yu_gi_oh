@@ -305,5 +305,16 @@ def get_top5():
 @monSite.route("/top5")
 def top5Page():
     return render_template("top5.html")
+# Exercice 11 : la liste des utilisateurs
+@monSite.route("/api/utilisateurs")
+def get_utilisateurs():
+    db = get_db()
+    curseur = db.cursor()
+
+    curseur.execute("SELECT id, pseudo FROM utilisateurs ORDER BY id")
+    utilisateurs = curseur.fetchall()
+
+    db.close()
+    return jsonify([dict(utilisateur) for utilisateur in utilisateurs])
 if __name__ == "__main__":
     monSite.run(debug=True)
