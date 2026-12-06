@@ -221,3 +221,32 @@ document.getElementById("btn-reset").addEventListener("click", function () {
     chargerCartes();
 });
 }
+// ---------- Exercice 11 : consulter la bibliothèque des autres utilisateurs ----------
+async function chargerUtilisateurs() {
+    try {
+        const response = await fetch("/api/utilisateurs");
+        const utilisateurs = await response.json();
+
+        utilisateurs.forEach(function (utilisateur) {
+            const option = document.createElement("option");
+            option.value = utilisateur.id;
+            option.textContent = utilisateur.pseudo;
+            selectUtilisateur.append(option);
+        });
+
+        // Se souvient du dernier utilisateur choisi
+        const sauvegarde = localStorage.getItem("utilisateur");
+        if (sauvegarde) {
+            selectUtilisateur.value = sauvegarde;
+        }
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+selectUtilisateur.addEventListener("change", function () {
+    localStorage.setItem("utilisateur", selectUtilisateur.value);
+    chargerCartes();
+});
+
+chargerUtilisateurs().then(chargerCartes);
