@@ -72,3 +72,40 @@ async function chargerCartes() {
 }
 
 chargerCartes();
+// ---------- Exercice 7 : ajouter une carte ----------
+const formulaire = document.getElementById("ajoutJeu");
+const message = document.getElementById("message");
+const CHAMPS = ["nom", "annee", "rarete", "type_carte", "niveau", "attaque", "defense", "effet", "statut", "image"];
+
+formulaire.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    // 1. JavaScript récupère les valeurs du formulaire
+    const carte = { utilisateur_id: 1 };
+    CHAMPS.forEach(function (champ) {
+        carte[champ] = document.getElementById(champ).value;
+    });
+
+    try {
+        // 2. JavaScript envoie une requête POST à Flask
+        const response = await fetch("/api/cartes", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(carte)
+        });
+
+        // 5. Flask répond si l'ajout a réussi
+        const data = await response.json();
+        message.textContent = data.message || data.error;
+        message.style.color = response.ok ? "darkgreen" : "darkred";
+
+        // 6. La bibliothèque est actualisée
+        if (response.ok) {
+            formulaire.reset();
+            chargerCartes();
+        }
+    } catch (error) {
+        message.textContent = "Impossible de contacter le serveur.";
+        console.error(error);
+    }
+});
