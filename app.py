@@ -24,31 +24,43 @@ def homePage():
 
 # Exercices 6 et 9 : lire les cartes (avec filtres)
 @monSite.route("/api/cartes")
+# Exercices 6, 9 et 11 : lire les cartes (filtres + propriétaire avec JOIN)
+@monSite.route("/api/cartes")
 def get_cartes():
-    requete = "SELECT * FROM cartes WHERE 1=1"
+    requete = """
+        SELECT cartes.*, utilisateurs.pseudo
+        FROM cartes
+        JOIN utilisateurs ON cartes.utilisateur_id = utilisateurs.id
+        WHERE 1=1
+    """
     valeurs = []
+
+    # Bibliothèque d'un utilisateur précis
+    if request.args.get("utilisateur_id"):
+        requete += " AND cartes.utilisateur_id = ?"
+        valeurs.append(request.args["utilisateur_id"])
 
     # Recherche par titre
     if request.args.get("q"):
-        requete += " AND nom LIKE ?"
+        requete += " AND cartes.nom LIKE ?"
         valeurs.append("%" + request.args["q"] + "%")
 
     # Filtre par "genre" (la rareté)
     if request.args.get("rarete"):
-        requete += " AND rarete = ?"
+        requete += " AND cartes.rarete = ?"
         valeurs.append(request.args["rarete"])
 
     # Filtre par année
     if request.args.get("annee"):
-        requete += " AND annee = ?"
+        requete += " AND cartes.annee = ?"
         valeurs.append(request.args["annee"])
 
     # Filtre par note minimale (ici : l'attaque)
     if request.args.get("note_min"):
-        requete += " AND attaque >= ?"
+        requete += " AND cartes.attaque >= ?"
         valeurs.append(request.args["note_min"])
 
-    requete += " ORDER BY id"
+    requete += " ORDER BY cartes.id"
 
     db = get_db()
     curseur = db.cursor()
@@ -57,6 +69,7 @@ def get_cartes():
     cartes = curseur.fetchall()
 
     db.close()
+    return jsonify([dict(carte) for carte in cartes])
     return jsonify([dict(carte) for carte in cartes])
 def valider(data):
     if not data:
