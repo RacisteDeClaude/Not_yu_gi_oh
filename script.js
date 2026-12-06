@@ -1,4 +1,5 @@
 const conteneur = document.getElementById("cartes");
+const selectUtilisateur = document.getElementById("utilisateur");
 
 const LABELS = {
     "rare": "Rare",
