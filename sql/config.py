@@ -1,7 +1,16 @@
+import os
+
+
 class Config:
+    # Fichier SQLite : <dossier du projet>/sql/db.sqlite
     DATABASE = os.path.join(
         os.path.abspath(os.path.dirname(__file__)),
-        "..", # On cherche notre dossier instance
-        "db.sqlite" # On cherche notre fichier sqlite
-    )index . run (debug=True)
-    
+        "sql",
+        "db.sqlite"
+    )
+    # Fichier SQL qui crée les tables et insère les cartes
+    SCHEMA = os.path.join(
+        os.path.abspath(os.path.dirname(__file__)),
+        "sql",
+        "schema.sql"
+    )
