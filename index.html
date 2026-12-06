@@ -142,7 +142,7 @@
             pokemonResult.textContent = "Chargement...";
 
             try {
-                const response = await fetch("https://pokeapi.co/api/v2/pokemon/" + encodeURIComponent(name));
+                <script src="{{ url_for('static', filename='script.js') }}"></script>
 
                 if (!response.ok) {
                     throw new Error("Pokémon introuvable.");
