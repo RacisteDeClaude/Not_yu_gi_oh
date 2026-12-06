@@ -54,10 +54,21 @@ function creerCarte(carte) {
     return externe;
 }
 
-// Exercice 6 : récupère les cartes depuis Flask et les affiche
+// Exercices 6 et 9 : récupère les cartes (avec les filtres) depuis Flask
 async function chargerCartes() {
+    const parametres = new URLSearchParams();
+
+    // Les filtres sont envoyés à Flask, qui construit la requête SQL
+    const filtres = { q: "f-q", rarete: "f-rarete", annee: "f-annee", note_min: "f-note" };
+    Object.keys(filtres).forEach(function (cle) {
+        const valeur = document.getElementById(filtres[cle]).value.trim();
+        if (valeur !== "") {
+            parametres.set(cle, valeur);
+        }
+    });
+
     try {
-        const response = await fetch("/api/cartes");
+        const response = await fetch("/api/cartes?" + parametres);
 
         if (!response.ok) {
             throw new Error("Impossible de récupérer les cartes.");
@@ -74,7 +85,6 @@ async function chargerCartes() {
         console.error(error);
     }
 }
-
 chargerCartes();
 // ---------- Exercice 7 : ajouter une carte ----------
 const formulaire = document.getElementById("ajoutJeu");
@@ -193,4 +203,13 @@ function ajouterBoutons(contenu, carte) {
     });
 
     contenu.append(boutonModifier, boutonSupprimer);
+    // ---------- Exercice 9 : boutons Filtrer et Reset ----------
+document.getElementById("btn-filtrer").addEventListener("click", chargerCartes);
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+    ["f-q", "f-rarete", "f-annee", "f-note"].forEach(function (id) {
+        document.getElementById(id).value = "";
+    });
+    chargerCartes();
+});
 }
