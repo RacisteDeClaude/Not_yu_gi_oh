@@ -123,10 +123,10 @@
             }
         });
 
-        const pokemonButton = document.getElementById("pokemon-button");
-        const pokemonName = document.getElementById("pokemon-name");
-        const pokemonResult = document.getElementById("pokemon-result");
-        const pokemonGif = document.getElementById("pokemon-gif");
+        const pokemonButton = document.getElementById("monster-button");
+        const pokemonName = document.getElementById("monster-name");
+        const pokemonResult = document.getElementById("monster-result");
+        const pokemonGif = document.getElementById("monster-gif");
 
         pokemonButton.addEventListener("click", async function () {
             const name = pokemonName.value.trim().toLowerCase();
@@ -134,7 +134,7 @@
             pokemonGif.hidden = true;
 
             if (name === "") {
-                pokemonResult.textContent = "Entre le nom d'un vrai Pokémon en anglais.";
+                pokemonResult.textContent = "Entre le nom d'un monster de la liste";
                 pokemonGif.hidden = false;
                 return;
             }
@@ -142,23 +142,23 @@
             pokemonResult.textContent = "Chargement...";
 
             try {
-                <script src="{{ url_for('static', filename='script.js') }}"></script>
+                <script src="{{ url_for(filename='script.js') }}"></script>
 
                 if (!response.ok) {
-                    throw new Error("Pokémon introuvable.");
+                    throw new Error("Monstre introuvable.");
                 }
 
                 const data = await response.json();
 
                 if (!data || !data.name) {
-                    throw new Error("L'API n'a renvoyé aucun Pokémon.");
+                    throw new Error("L'API n'a renvoyé aucun Monstre");
                 }
 
                 const image = data.sprites.front_default;
 
                 pokemonResult.innerHTML = `
                     <h3>${data.name}</h3>
-                    ${image ? `<img src="${image}" alt="${data.name}" width="200" height="200">` : "<p>Aucune image disponible pour ce Pokémon.</p>"}
+                    ${image ? `<img src="${image}" alt="${data.name}" width="200" height="200">` : "<p>Aucune image disponible pour ce Monstre</p>"}
                     <p>Numéro : ${data.id}</p>
                     <p>Taille : ${data.height / 10} m</p>
                     <p>Poids : ${data.weight / 10} kg</p>
@@ -167,7 +167,7 @@
                     }).join(", ")}</p>
                 `;
             } catch (error) {
-                pokemonResult.textContent = "Pokémon introuvable. Vérifie son nom en anglais et réessaie.";
+                pokemonResult.textContent = "Pokémon introuvable. Vérifie son nom et réessaie.";
                 pokemonGif.hidden = false;
                 console.error(error);
             }
