@@ -43,12 +43,19 @@ function creerCarte(carte) {
         liste.append(element);
     });
 
-    const effet = document.createElement("p");
+        const effet = document.createElement("p");
     effet.textContent = "Effet : " + (carte.effet || "");
 
-    contenu.append(rarete, nom, image, liste, effet);
-        contenu.append(rarete, nom, image, liste, effet);
-    ajouterBoutons(contenu, carte);
+    const proprietaire = document.createElement("p");
+    proprietaire.textContent = "Propriétaire : " + carte.pseudo;
+
+    contenu.append(rarete, nom, image, liste, effet, proprietaire);
+
+    // Modifier / Supprimer seulement sur les cartes de l'utilisateur choisi
+    if (String(carte.utilisateur_id) === selectUtilisateur.value) {
+        ajouterBoutons(contenu, carte);
+    }
+
     externe.append(contenu);
     return externe;
     externe.append(contenu);
